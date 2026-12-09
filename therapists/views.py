@@ -46,7 +46,7 @@ class TherapistListView(ListView):
 
     template_name = "therapists/therapist_list.html"
     context_object_name = "therapists"  # name of the list in the template
-    paginate_by = 9
+    paginate_by = 8
 
     def get_queryset(self):
         # Called by ListView to get the objects to show
