@@ -1,0 +1,21 @@
+/* Small additions on top of Pico.css */
+.therapist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.therapist-card header { display: flex; gap: 1rem; align-items: center; }
+.avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0;
+  background: var(--pico-muted-border-color);
+  display: grid; place-items: center; font-weight: bold;
+}
+.avatar.large { width: 120px; height: 120px; font-size: 2rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: .5rem 0; }
+.tags li {
+  list-style: none; font-size: .8rem; padding: .1rem .6rem;
+  border-radius: 1rem; background: var(--pico-muted-border-color);
+}
+.price { font-weight: bold; }
+.verified { color: var(--pico-ins-color); font-size: .85rem; }

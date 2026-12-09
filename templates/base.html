@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Your Therapist{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul><li><a href="{% url 'home' %}"><strong>Your Therapist</strong></a></li></ul>
+      <ul>
+        <li><a href="{% url 'therapists:list' %}">Find a therapist</a></li>
+        <li><a href="{% url 'therapists:about' %}">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="container">
+    <small>&copy; {% now "Y" %} Your Therapist · All therapists are verified before they appear here.</small>
+  </footer>
+</body>
+</html>

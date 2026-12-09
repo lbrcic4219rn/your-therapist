@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Find a therapist · Your Therapist{% endblock %}
+
+{% block content %}
+  <hgroup>
+    <h1>Find a therapist</h1>
+    <p>{{ therapists|length }} verified therapist{{ therapists|length|pluralize }}</p>
+  </hgroup>
+
+  <div class="therapist-grid">
+    {% for therapist in therapists %}
+      <article class="therapist-card">
+        <header>
+          {% include "therapists/_avatar.html" with t=therapist %}
+          <div>
+            <h3><a href="{{ therapist.get_absolute_url }}">{{ therapist.full_name }}</a></h3>
+            {% if therapist.title %}<small>{{ therapist.title }}</small>{% endif %}
+          </div>
+        </header>
+
+        <ul class="tags">
+          {% for specialty in therapist.specialties.all %}<li>{{ specialty.name }}</li>{% endfor %}
+        </ul>
+
+        <p>
+          {% if therapist.city %}{{ therapist.city }} · {% endif %}
+          {% if therapist.offers_online %}Online{% endif %}
+          {% if therapist.offers_online and therapist.offers_in_person %} &amp; {% endif %}
+          {% if therapist.offers_in_person %}In person{% endif %}
+          <br>
+          <small>Speaks: {{ therapist.languages.all|join:", "|default:"—" }}</small>
+        </p>
+
+        <footer>
+          <span class="price">€{{ therapist.price_per_session|floatformat:0 }}</span> / session
+          <a href="{{ therapist.get_absolute_url }}" style="float:right">View profile →</a>
+        </footer>
+      </article>
+    {% empty %}
+      <p>No therapists yet. Check back soon.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

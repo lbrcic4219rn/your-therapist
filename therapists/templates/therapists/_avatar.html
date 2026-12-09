@@ -1,0 +1,6 @@
+{# Photo if we have one, otherwise initials. Include with: {% include "therapists/_avatar.html" with t=therapist size="large" %} #}
+{% if t.photo_url %}
+  <img class="avatar {{ size }}" src="{{ t.photo_url }}" alt="Photo of {{ t.full_name }}">
+{% else %}
+  <span class="avatar {{ size }}" aria-hidden="true">{{ t.first_name|first }}{{ t.last_name|first }}</span>
+{% endif %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ therapist.full_name }} · Your Therapist{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'therapists:list' %}">← All therapists</a></p>
+
+  <article>
+    <header class="therapist-card">
+      <header>
+        {% include "therapists/_avatar.html" with t=therapist size="large" %}
+        <hgroup>
+          <h1>{{ therapist.full_name }}</h1>
+          <p>{{ therapist.title|default:"Therapist" }}</p>
+          <p class="verified">✔ Verified · licence {{ therapist.license_number }}</p>
+        </hgroup>
+      </header>
+    </header>
+
+    {% if therapist.bio %}
+      <h2>About</h2>
+      {{ therapist.bio|linebreaks }}
+    {% endif %}
+
+    <h2>Practice</h2>
+    <table>
+      <tbody>
+        <tr><th scope="row">Specialties</th><td>{{ therapist.specialties.all|join:", "|default:"—" }}</td></tr>
+        <tr><th scope="row">Languages</th><td>{{ therapist.languages.all|join:", "|default:"—" }}</td></tr>
+        <tr><th scope="row">Sessions</th><td>
+          {% if therapist.offers_online %}Online{% endif %}{% if therapist.offers_online and therapist.offers_in_person %}, {% endif %}{% if therapist.offers_in_person %}In person{% if therapist.city %} in {{ therapist.city }}{% endif %}{% endif %}
+        </td></tr>
+        <tr><th scope="row">Price</th><td>€{{ therapist.price_per_session }} per session</td></tr>
+      </tbody>
+    </table>
+  </article>
+{% endblock %}

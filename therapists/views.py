@@ -1,13 +1,23 @@
-from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
+
+from .models import Therapist
+
+
+def verified_therapists():
+    """The only therapists the public may see. Every public view starts here."""
+    return Therapist.objects.filter(is_verified=True).prefetch_related("specialties", "languages")
 
 
 def therapist_list(request):
-    """Temporary list page. Later it will show therapists from the database."""
-    return HttpResponse("<h1>Therapists</h1><p>Coming soon: a list of verified therapists.</p>")
+    therapists = verified_therapists()
+    return render(request, "therapists/therapist_list.html", {"therapists": therapists})
 
-def therapist_about(request): 
-    return HttpResponse("<h1>Therapists</h1><p>Coming soon: about section of site.</p>")
+
+def therapist_about(request):
+    return render(request, "therapists/about.html")
+
 
 def therapist_detail(request, slug):
-    """Temporary profile page. `slug` comes from the URL, e.g. /therapists/ana-horvat/."""
-    return HttpResponse(f"<h1>Therapist profile</h1><p>You asked for: {slug}</p>")
+    # Unverified (or non-existent) slug -> 404, so unverified profiles stay hidden
+    therapist = get_object_or_404(verified_therapists(), slug=slug)
+    return render(request, "therapists/therapist_detail.html", {"therapist": therapist})
