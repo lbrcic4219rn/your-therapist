@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: your_therapist
+      POSTGRES_USER: your_therapist
+      POSTGRES_PASSWORD: your_therapist
+    ports:
+      - "5433:5432"   # host 5433 -> container 5432 (keeps clear of any local Postgres)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U your_therapist -d your_therapist"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
