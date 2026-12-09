@@ -1,11 +1,8 @@
-from django.core.paginator import Paginator
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
+from django.views.generic import DetailView, ListView, TemplateView
 
 from .forms import TherapistFilterForm
 from .models import Therapist
-
-PAGE_SIZE = 9
 
 
 def verified_therapists():
@@ -40,32 +37,55 @@ def filter_therapists(therapists, data):
     return therapists.distinct()
 
 
-def therapist_list(request):
-    form = TherapistFilterForm(request.GET or None)
-    therapists = verified_therapists()
-    if form.is_valid():
-        therapists = filter_therapists(therapists, form.cleaned_data)
+class TherapistListView(ListView):
+    """Public list of verified therapists, with filters and pagination.
 
-    page = Paginator(therapists, PAGE_SIZE).get_page(request.GET.get("page"))
+    ListView already knows how to: get a queryset, paginate it, pick a template
+    and render it. We only override the parts that are specific to us.
+    """
 
-    # Current filters without "page", so pagination links keep the filters
-    params = request.GET.copy()
-    params.pop("page", None)
+    template_name = "therapists/therapist_list.html"
+    context_object_name = "therapists"  # name of the list in the template
+    paginate_by = 9
 
-    return render(request, "therapists/therapist_list.html", {
-        "form": form,
-        "page": page,
-        "therapists": page.object_list,
-        "filter_query": params.urlencode(),
-        "is_filtered": bool(params),
-    })
+    def get_queryset(self):
+        # Called by ListView to get the objects to show
+        self.form = TherapistFilterForm(self.request.GET or None)
+        therapists = verified_therapists()
+        if self.form.is_valid():
+            therapists = filter_therapists(therapists, self.form.cleaned_data)
+        return therapists
+
+    def paginate_queryset(self, queryset, page_size):
+        # ListView's default returns 404 for ?page=99 or ?page=abc.
+        # Paginator.get_page() is forgiving instead (last/first page), as before.
+        paginator = self.get_paginator(queryset, page_size)
+        page = paginator.get_page(self.request.GET.get(self.page_kwarg))
+        return paginator, page, page.object_list, page.has_other_pages()
+
+    def get_context_data(self, **kwargs):
+        # Add our own variables to what ListView already provides
+        # (therapists, page_obj, paginator, is_paginated)
+        context = super().get_context_data(**kwargs)
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context["form"] = self.form
+        context["filter_query"] = params.urlencode()
+        context["is_filtered"] = bool(params)
+        return context
 
 
-def therapist_about(request):
-    return render(request, "therapists/about.html")
+class TherapistDetailView(DetailView):
+    """One therapist's profile. Unverified or unknown slugs give a 404."""
+
+    template_name = "therapists/therapist_detail.html"
+    context_object_name = "therapist"
+    # DetailView looks the object up by the <slug:slug> URL part inside this queryset,
+    # so unverified therapists can never be found here.
+
+    def get_queryset(self):
+        return verified_therapists()
 
 
-def therapist_detail(request, slug):
-    # Unverified (or non-existent) slug -> 404, so unverified profiles stay hidden
-    therapist = get_object_or_404(verified_therapists(), slug=slug)
-    return render(request, "therapists/therapist_detail.html", {"therapist": therapist})
+class AboutView(TemplateView):
+    template_name = "therapists/about.html"

@@ -6,7 +6,8 @@ from . import views
 app_name = "therapists"
 
 urlpatterns = [
-    path("", views.therapist_list, name="list"),
-    path("about/", views.therapist_about, name="about"),
-    path("<slug:slug>/", views.therapist_detail, name="detail"),
+    # Class-based views are turned into a view function with .as_view()
+    path("", views.TherapistListView.as_view(), name="list"),
+    path("about/", views.AboutView.as_view(), name="about"),
+    path("<slug:slug>/", views.TherapistDetailView.as_view(), name="detail"),
 ]

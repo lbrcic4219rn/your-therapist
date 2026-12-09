@@ -5,7 +5,7 @@
 {% block content %}
   <hgroup>
     <h1>Find a therapist</h1>
-    <p>{{ page.paginator.count }} verified therapist{{ page.paginator.count|pluralize }}{% if is_filtered %} match{{ page.paginator.count|pluralize:"es," }} your search{% endif %}</p>
+    <p>{{ page_obj.paginator.count }} verified therapist{{ page_obj.paginator.count|pluralize }}{% if is_filtered %} match{{ page_obj.paginator.count|pluralize:"es," }} your search{% endif %}</p>
   </hgroup>
 
   {# GET form: the filters end up in the URL, so results can be bookmarked and shared #}
@@ -76,16 +76,16 @@
     {% endfor %}
   </div>
 
-  {% if page.has_other_pages %}
+  {% if page_obj.has_other_pages %}
     {# Each link keeps the current filters (filter_query) and only changes the page #}
     <nav class="pagination" aria-label="Pages">
       <ul>
-        {% if page.has_previous %}
-          <li><a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.previous_page_number }}">← Previous</a></li>
+        {% if page_obj.has_previous %}
+          <li><a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a></li>
         {% endif %}
-        <li>Page {{ page.number }} of {{ page.paginator.num_pages }}</li>
-        {% if page.has_next %}
-          <li><a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.next_page_number }}">Next →</a></li>
+        <li>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</li>
+        {% if page_obj.has_next %}
+          <li><a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next →</a></li>
         {% endif %}
       </ul>
     </nav>
