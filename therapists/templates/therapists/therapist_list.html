@@ -5,8 +5,34 @@
 {% block content %}
   <hgroup>
     <h1>Find a therapist</h1>
-    <p>{{ therapists|length }} verified therapist{{ therapists|length|pluralize }}</p>
+    <p>{{ page.paginator.count }} verified therapist{{ page.paginator.count|pluralize }}{% if is_filtered %} match{{ page.paginator.count|pluralize:"es," }} your search{% endif %}</p>
   </hgroup>
+
+  {# GET form: the filters end up in the URL, so results can be bookmarked and shared #}
+  <form method="get" class="filters">
+    {# Row 1: text and dropdown fields #}
+    <div class="filter-grid">
+      {% for field in form.visible_fields %}
+        {% if field.field.widget.input_type != "checkbox" %}
+          <label class="{% if field.name == 'q' %}wide{% endif %}">
+            {{ field.label }}
+            {{ field }}
+            {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+          </label>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {# Row 2: checkboxes and buttons side by side #}
+    <div class="filter-row">
+      {% for field in form.visible_fields %}
+        {% if field.field.widget.input_type == "checkbox" %}
+          <label>{{ field }} {{ field.label }}</label>
+        {% endif %}
+      {% endfor %}
+      <button type="submit">Search</button>
+      {% if is_filtered %}<a href="{% url 'therapists:list' %}" role="button" class="secondary outline">Clear</a>{% endif %}
+    </div>
+  </form>
 
   <div class="therapist-grid">
     {% for therapist in therapists %}
@@ -18,6 +44,10 @@
             {% if therapist.title %}<small>{{ therapist.title }}</small>{% endif %}
           </div>
         </header>
+
+        {% if therapist.bio %}
+          <p class="bio-snippet">{{ therapist.bio|truncatewords:20 }}</p>
+        {% endif %}
 
         <ul class="tags">
           {% for specialty in therapist.specialties.all %}<li>{{ specialty.name }}</li>{% endfor %}
@@ -38,7 +68,26 @@
         </footer>
       </article>
     {% empty %}
-      <p>No therapists yet. Check back soon.</p>
+      {% if is_filtered %}
+        <p>No therapists match these filters. <a href="{% url 'therapists:list' %}">Clear filters</a></p>
+      {% else %}
+        <p>No therapists yet. Check back soon.</p>
+      {% endif %}
     {% endfor %}
   </div>
+
+  {% if page.has_other_pages %}
+    {# Each link keeps the current filters (filter_query) and only changes the page #}
+    <nav class="pagination" aria-label="Pages">
+      <ul>
+        {% if page.has_previous %}
+          <li><a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.previous_page_number }}">← Previous</a></li>
+        {% endif %}
+        <li>Page {{ page.number }} of {{ page.paginator.num_pages }}</li>
+        {% if page.has_next %}
+          <li><a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.next_page_number }}">Next →</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
 {% endblock %}
